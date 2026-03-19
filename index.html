@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apex Finance – Smart Dashboard & Calculators</title>
+<script>
+// ===== AUTH PROTECTION =====
+(function() {
+  const token = localStorage.getItem("token");
+  if (!token) {
+    window.location.href = "login.html";
+  }
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="logo">
+  <div class="logo">
+  <h1><i class="fa-solid fa-chart-line"></i>
+  <span>Apex Finance</span></h1>
+  </div>
+  <ul>
+  <li>
+    <a href="#home" onclick="showHome()">
+    <i class="fas fa-home"></i> Home
+  </a>
+  </li>
+  <li><a href="#calculators" onclick="showCalculators()"><i class="fas fa-calculator"></i> Calculators</a></li>
+
+  <li>
+  <a href="#stocks" onclick="showStocks()">
+    <i class="fas fa-chart-line"></i> Stocks
+  </a>
+  </li>
+
+  <li>
+  <a href="#news" onclick="showNews()">
+    <i class="fas fa-newspaper"></i> News
+  </a>
+  </li>
+ 
+
+  <li><a href="#about"><i class="fas fa-info-circle"></i> About</a></li>
+  </ul>
+
+  <div id="auth-buttons">
+    <button class="btn" onclick="openLogin()">Login</button>
+    <button class="btn" onclick="openSignup()">Sign Up</button>
+    </div>
+  <div id="user-menu" style="display:none;">
+    <span id="user-name"></span>
+    <button class="btn btn-logout" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<section class="why">
+  <h1 class ="heading">Why Choose Apex Finance?</h1>
+  <br>
+  <p id="purpose">Track, plan, and calculate every aspect of your financial journey with precision.</p>
+  <br>
+  <br>
+  <div class="cards">
+    <div class="card">
+      <i class="fas fa-bolt"></i>
+      <h3>Fast Calculations</h3>
+      <p>Instant, accurate financial results powered by smart formulas.</p>
+    </div>
+    <div class="card">
+      <i class="fas fa-shield-alt"></i>
+      <h3>Secure & Private</h3>
+      <p>No data storage. Your financial inputs stay with you.</p>
+    </div>
+    <div class="card">
+      <i class="fas fa-brain"></i>
+      <h3>AI Powered</h3>
+      <p>Get personalized guidance using Apex AI Advisor.</p>
+    </div>
+    <div class="card">
+       <i class='fa-solid fa-bell'></i>
+       <h3>Latest Finance Updates</h3>
+       <p>Stay up-to-date with the latest financial news and trends.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATORS MENU -->
+<section id="calculators">
+  <h1>Explore Financial Calculators</h1>
+  <div class="calc-grid">
+    <div class="calc-card" onclick="openCalc('sip')"><i class="fas fa-coins"></i><h3>SIP Calculator</h3><p>Estimate your SIP growth.</p></div>
+    <div class="calc-card" onclick="openCalc('cagr')"><i class="fa-solid fa-chart-line"></i><h3>CAGR Calculator</h3><p>Estimate your Corpus Growth.</p></div>
+    <div class="calc-card" onclick="openCalc('emi')"><i class="fas fa-hand-holding-usd"></i><h3>EMI Calculator</h3><p>Plan your loan repayments.</p></div>
+    <div class="calc-card" onclick="openCalc('si')"><i class="fas fa-percent"></i><h3>Simple Interest</h3><p>Quick simple interest results.</p></div>
+    <div class="calc-card" onclick="openCalc('ci')"><i class="fas fa-chart-line"></i><h3>Compound Interest</h3><p>Visualize compounding growth.</p></div>
+    <div class="calc-card" onclick="openCalc('tax')"><i class="fas fa-file-invoice-dollar"></i><h3>Tax Calculator</h3><p>Estimate annual tax liability.</p></div>
+    <div class="calc-card" onclick="openCalc('inflation')"><i class="fas fa-arrow-up"></i><h3>Inflation Impact</h3><p>Value depreciation over time.</p></div>
+    <div class="calc-card" onclick="openCalc('retirement')"><i class="fas fa-hourglass-half"></i><h3>Retirement Planner</h3><p>Secure your golden years.</p></div>
+    <div class="calc-card" onclick="openCalc('homeLoan')"><i class="fas fa-home"></i><h3>Home Loan</h3><p>Plan your mortgage.</p></div>
+    <div class="calc-card" onclick="openCalc('education')"><i class="fas fa-graduation-cap"></i><h3>Education Planning</h3><p>Save for studies.</p></div>
+    <div class="calc-card" onclick="openCalc('creditCard')"><i class="fas fa-credit-card"></i><h3>Credit Card Payoff</h3><p>Pay off faster.</p></div>
+    <div class="calc-card" onclick="openCalc('netWorth')"><i class="fas fa-wallet"></i><h3>Net Worth</h3><p>Track assets vs liabilities.</p></div>
+    <div class="calc-card" onclick="openCalc('xirrCorpus')"><i class="fa-solid fa-chart-simple"></i><h3>XIRR</h3><p>Calculate returns for irregular investments.</p></div>
+    <div class="calc-card" onclick="openCalc('swp')"><i class="fa-solid fa-arrow-up-right-from-square"></i><h3>SWP Calculator</h3><p>Plan systematic withdrawals from your corpus.</p></div>
+    <div class="calc-card" onclick="openCalc('goalPlanner')"><i class="fa-solid fa-bullseye"></i><h3>Goal Planner</h3><p>Plan and invest smartly to achieve your financial goals.</p></div>
+    <div class="calc-card" onclick="openCalc('lumpsum')"><i class="fa-solid fa-coins"></i><h3>Lumpsum Investment Calculator</h3><p>Estimate returns on a one-time investment.</p></div>
+  </div>
+</section>
+
+<!-- CALCULATOR PAGE -->
+<section id="calc-page">
+  <div class="calc-container">
+    <div class="calc-header">
+      <h2 id="calc-title"></h2>
+      <button class="btn" onclick="closeCalc()">← Back</button>
+    </div>
+    <div id="calc-inputs" class="calc-inputs"></div>
+    <div class="calc-actions">
+      <button class="btn" onclick="performCalc()">Calculate</button>
+      <button class="btn btn-download" onclick="downloadCSV()">Download CSV</button>
+    </div>
+    <p id="calc-result" class="calc-result"></p>
+    <canvas id="calc-chart"></canvas>
+  </div>
+</section>
+
+<!-- NEWS PAGE -->
+<section id="newsPage" class="page">
+  <h2>📈 Latest Finance News</h2>
+
+  <div id="news-container" class="news-container">
+    <p>Loading latest finance news...</p>
+  </div>
+  <br>
+  <button class="btn" onclick="showHome()">← Back to Home</button>
+</section>
+
+<!-- STOCKS PAGE -->
+<section id="stocksPage" class="page">
+  <div class="stocks-header">
+    <div class="stocks-header-content">
+      <h2>📊 Live Stock Market</h2>
+      <p>Track real-time stock prices and market data</p>
+    </div>
+    <div class="market-status">
+      <span class="status-dot"></span>
+      <span>Market Open</span>
+    </div>
+  </div>
+  
+  <!-- Stock Sub-Navigation -->
+  <div class="stock-sub-nav">
+    <button class="stock-tab active" data-section="market-overview" onclick="showStockSection('market-overview')">
+      <i class="fas fa-chart-pie"></i> Market Overview
+    </button>
+    <div class="stock-dropdown">
+      <button class="stock-tab" onclick="toggleStockDropdown()">
+        <i class="fas fa-flag"></i> Indian Stocks <i class="fas fa-chevron-down"></i>
+      </button>
+      <div class="stock-dropdown-content" id="indian-stocks-dropdown">
+        <a href="#" onclick="showStockSection('nifty-50'); return false;">NIFTY 50</a>
+        <a href="#" onclick="showStockSection('bank-nifty'); return false;">Bank Nifty</a>
+        <a href="#" onclick="showStockSection('midcap'); return false;">Midcap</a>
+      </div>
+    </div>
+    <button class="stock-tab" data-section="watchlist" onclick="showStockSection('watchlist')">
+      <i class="fas fa-star"></i> Watchlist
+    </button>
+    <button class="stock-tab" data-section="analysis" onclick="showStockSection('analysis')">
+      <i class="fas fa-chart-line"></i> Analysis
+    </button>
+    <button class="stock-tab stock-home-btn" onclick="showStocks()">
+      <i class="fas fa-layer-group"></i> Stocks (Main)
+    </button>
+  </div>
+
+  <!-- Stock Search (shown on Market Overview) -->
+  <div id="stock-search-section" class="stock-search-container">
+    <div class="stock-search">
+      <i class="fas fa-search"></i>
+      <input type="text" id="stockSearch" placeholder="Search stocks (e.g., TCS, INFY, RELIANCE, HDFC, ITC)...">
+      <button class="btn" onclick="searchStock()">Search</button>
+    </div>
+  </div>
+
+  <div id="stock-result" class="stock-result">
+  </div>
+
+  <!-- MARKET OVERVIEW SECTION -->
+  <div id="market-overview" class="stock-content-section">
+    <div class="stock-section-title">
+      <h3><i class="fas fa-star"></i> Popular Stocks</h3>
+      <p>Click on any stock to view detailed information</p>
+    </div>
+
+    <div class="stock-grid">
+      <div class="stock-card" onclick="showStockDetail('TCS.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon tcs"><i class="fas fa-building"></i></div>
+          <div class="stock-name">Tata Consultancy</div>
+        </div>
+        <div class="stock-symbol">TCS</div>
+        <div class="stock-price" id="price-TCS.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('INFY.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon infy"><i class="fas fa-laptop-code"></i></div>
+          <div class="stock-name">Infosys Ltd.</div>
+        </div>
+        <div class="stock-symbol">INFY</div>
+        <div class="stock-price" id="price-INFY.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('RELIANCE.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon reliance"><i class="fas fa-industry"></i></div>
+          <div class="stock-name">Reliance Industries</div>
+        </div>
+        <div class="stock-symbol">RELIANCE</div>
+        <div class="stock-price" id="price-RELIANCE.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('HDFCBANK.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon hdfc"><i class="fas fa-university"></i></div>
+          <div class="stock-name">HDFC Bank</div>
+        </div>
+        <div class="stock-symbol">HDFC</div>
+        <div class="stock-price" id="price-HDFCBANK.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('ITC.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon itc"><i class="fas fa-box"></i></div>
+          <div class="stock-name">ITC Limited</div>
+        </div>
+        <div class="stock-symbol">ITC</div>
+        <div class="stock-price" id="price-ITC.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('SBIN.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon sbin"><i class="fas fa-bank"></i></div>
+          <div class="stock-name">State Bank of India</div>
+        </div>
+        <div class="stock-symbol">SBIN</div>
+        <div class="stock-price" id="price-SBIN.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('WIPRO.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon wipro"><i class="fas fa-code"></i></div>
+          <div class="stock-name">Wipro Limited</div>
+        </div>
+        <div class="stock-symbol">WIPRO</div>
+        <div class="stock-price" id="price-WIPRO.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('BAJFINANCE.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon bajfinance"><i class="fas fa-rupee-sign"></i></div>
+          <div class="stock-name">Bajaj Finance</div>
+        </div>
+        <div class="stock-symbol">BAJFINANCE</div>
+        <div class="stock-price" id="price-BAJFINANCE.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NIFTY 50 SECTION -->
+  <div id="nifty-50" class="stock-content-section" style="display: none;">
+    <div class="stock-section-title">
+      <h3><i class="fas fa-chart-line"></i> NIFTY 50</h3>
+      <p>Top 50 companies listed on NSE</p>
+    </div>
+    <div class="stock-grid" id="nifty50-grid">
+      <!-- NIFTY 50 stocks will be loaded here -->
+      <div class="stock-card" onclick="showStockDetail('HINDUNILVR.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon hindunilvr"><i class="fas fa-soap"></i></div>
+          <div class="stock-name">Hindustan Unilever</div>
+        </div>
+        <div class="stock-symbol">HINDUNILVR</div>
+        <div class="stock-price" id="price-HINDUNILVR.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('LT.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon lt"><i class="fas fa-hard-hat"></i></div>
+          <div class="stock-name">Larsen & Toubro</div>
+        </div>
+        <div class="stock-symbol">LT</div>
+        <div class="stock-price" id="price-LT.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('KOTAKBANK.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon kotak"><i class="fas fa-university"></i></div>
+          <div class="stock-name">Kotak Mahindra Bank</div>
+        </div>
+        <div class="stock-symbol">KOTAKBANK</div>
+        <div class="stock-price" id="price-KOTAKBANK.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('ICICIBANK.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon icici"><i class="fas fa-university"></i></div>
+          <div class="stock-name">ICICI Bank</div>
+        </div>
+        <div class="stock-symbol">ICICIBANK</div>
+        <div class="stock-price" id="price-ICICIBANK.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('MARUTI.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon maruti"><i class="fas fa-car"></i></div>
+          <div class="stock-name">Maruti Suzuki</div>
+        </div>
+        <div class="stock-symbol">MARUTI</div>
+        <div class="stock-price" id="price-MARUTI.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('TITAN.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon titan"><i class="fas fa-gem"></i></div>
+          <div class="stock-name">Titan Company</div>
+        </div>
+        <div class="stock-symbol">TITAN</div>
+        <div class="stock-price" id="price-TITAN.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('SUNPHARMA.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon sunpharma"><i class="fas fa-pills"></i></div>
+          <div class="stock-name">Sun Pharmaceutical</div>
+        </div>
+        <div class="stock-symbol">SUNPHARMA</div>
+        <div class="stock-price" id="price-SUNPHARMA.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('ADANIPORTS.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon adani"><i class="fas fa-ship"></i></div>
+          <div class="stock-name">Adani Ports</div>
+        </div>
+        <div class="stock-symbol">ADANIPORTS</div>
+        <div class="stock-price" id="price-ADANIPORTS.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BANK NIFTY SECTION -->
+  <div id="bank-nifty" class="stock-content-section" style="display: none;">
+    <div class="stock-section-title">
+      <h3><i class="fas fa-university"></i> Bank Nifty</h3>
+      <p>Top banking stocks in India</p>
+    </div>
+    <div class="stock-grid" id="banknifty-grid">
+      <div class="stock-card" onclick="showStockDetail('HDFCBANK.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon hdfc"><i class="fas fa-university"></i></div>
+          <div class="stock-name">HDFC Bank</div>
+        </div>
+        <div class="stock-symbol">HDFCBANK</div>
+        <div class="stock-price" id="price-HDFCBANK.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('ICICIBANK.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon icici"><i class="fas fa-university"></i></div>
+          <div class="stock-name">ICICI Bank</div>
+        </div>
+        <div class="stock-symbol">ICICIBANK</div>
+        <div class="stock-price" id="price-ICICIBANK.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('SBIN.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon sbin"><i class="fas fa-bank"></i></div>
+          <div class="stock-name">State Bank of India</div>
+        </div>
+        <div class="stock-symbol">SBIN</div>
+        <div class="stock-price" id="price-SBIN.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('KOTAKBANK.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon kotak"><i class="fas fa-university"></i></div>
+          <div class="stock-name">Kotak Mahindra Bank</div>
+        </div>
+        <div class="stock-symbol">KOTAKBANK</div>
+        <div class="stock-price" id="price-KOTAKBANK.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('AXISBANK.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon axis"><i class="fas fa-university"></i></div>
+          <div class="stock-name">Axis Bank</div>
+        </div>
+        <div class="stock-symbol">AXISBANK</div>
+        <div class="stock-price" id="price-AXISBANK.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('INDUSINDBK.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon indusind"><i class="fas fa-university"></i></div>
+          <div class="stock-name">IndusInd Bank</div>
+        </div>
+        <div class="stock-symbol">INDUSINDBK</div>
+        <div class="stock-price" id="price-INDUSINDBK.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('BANKBARODA.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon bankbaroda"><i class="fas fa-bank"></i></div>
+          <div class="stock-name">Bank of Baroda</div>
+        </div>
+        <div class="stock-symbol">BANKBARODA</div>
+        <div class="stock-price" id="price-BANKBARODA.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('PNB.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon pnb"><i class="fas fa-bank"></i></div>
+          <div class="stock-name">Punjab National Bank</div>
+        </div>
+        <div class="stock-symbol">PNB</div>
+        <div class="stock-price" id="price-PNB.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MIDCAP SECTION -->
+  <div id="midcap" class="stock-content-section" style="display: none;">
+    <div class="stock-section-title">
+      <h3><i class="fas fa-chart-bar"></i> Midcap Stocks</h3>
+      <p>Promising midcap companies</p>
+    </div>
+    <div class="stock-grid" id="midcap-grid">
+      <div class="stock-card" onclick="showStockDetail('LICHSGFIN.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon lic"><i class="fas fa-umbrella"></i></div>
+          <div class="stock-name">LIC Housing Finance</div>
+        </div>
+        <div class="stock-symbol">LICHSGFIN</div>
+        <div class="stock-price" id="price-LICHSGFIN.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('GODREJPROP.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon godrej"><i class="fas fa-home"></i></div>
+          <div class="stock-name">Godrej Properties</div>
+        </div>
+        <div class="stock-symbol">GODREJPROP</div>
+        <div class="stock-price" id="price-GODREJPROP.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('COLPAL.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon colpal"><i class="fas fa-paint-brush"></i></div>
+          <div class="stock-name">Colgate-Palmolive</div>
+        </div>
+        <div class="stock-symbol">COLPAL</div>
+        <div class="stock-price" id="price-COLPAL.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('SIEMENS.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon siemens"><i class="fas fa-cogs"></i></div>
+          <div class="stock-name">Siemens</div>
+        </div>
+        <div class="stock-symbol">SIEMENS</div>
+        <div class="stock-price" id="price-SIEMENS.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('BERGERPAINT.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon berger"><i class="fas fa-paint-roller"></i></div>
+          <div class="stock-name">Berger Paints</div>
+        </div>
+        <div class="stock-symbol">BERGERPAINT</div>
+        <div class="stock-price" id="price-BERGERPAINT.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('HAVELLS.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon havels"><i class="fas fa-lightbulb"></i></div>
+          <div class="stock-name">Havells India</div>
+        </div>
+        <div class="stock-symbol">HAVELLS</div>
+        <div class="stock-price" id="price-HAVELLS.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('DMART.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon dmart"><i class="fas fa-shopping-cart"></i></div>
+          <div class="stock-name">Avenue Supermarts</div>
+        </div>
+        <div class="stock-symbol">DMART</div>
+        <div class="stock-price" id="price-DMART.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+      <div class="stock-card" onclick="showStockDetail('BPCL.NS')">
+        <div class="stock-card-header">
+          <div class="stock-icon bpcl"><i class="fas fa-gas-pump"></i></div>
+          <div class="stock-name">Bharat Petroleum</div>
+        </div>
+        <div class="stock-symbol">BPCL</div>
+        <div class="stock-price" id="price-BPCL.NS">
+          <span class="loading-text">Loading...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WATCHLIST SECTION -->
+  <div id="watchlist" class="stock-content-section" style="display: none;">
+    <div class="stock-section-title">
+      <h3><i class="fas fa-star"></i> Your Watchlist</h3>
+      <p>Stocks you're tracking</p>
+    </div>
+    <div class="watchlist-empty">
+      <i class="fas fa-star"></i>
+      <p>Your watchlist is empty</p>
+      <p class="watchlist-hint">Search and add stocks to your watchlist</p>
+      <button class="btn" onclick="showStockSection('market-overview')">Browse Stocks</button>
+    </div>
+  </div>
+
+  <!-- ANALYSIS SECTION -->
+  <div id="analysis" class="stock-content-section" style="display: none;">
+    <div class="stock-section-title">
+      <h3><i class="fas fa-chart-line"></i> Stock Analysis</h3>
+      <p>Technical analysis and insights</p>
+    </div>
+    <div class="analysis-empty">
+      <i class="fas fa-magnifying-glass-chart"></i>
+      <p>Stock Analysis Coming Soon</p>
+      <p class="analysis-hint">Get detailed technical analysis, charts, and predictions</p>
+    </div>
+  </div>
+
+  <div id="stock-detail" class="stock-detail" style="display:none;">
+    <div class="stock-detail-header">
+      <div class="stock-detail-title">
+        <h3 id="detail-symbol"></h3>
+        <span id="detail-name"></span>
+      </div>
+      <button class="btn" onclick="closeStockDetail()">✕ Close</button>
+    </div>
+    <div class="stock-detail-price">
+      <span id="detail-price"></span>
+    </div>
+    <div class="stock-detail-change">
+      <span id="detail-change"></span>
+    </div>
+    <div class="stock-detail-stats">
+      <div class="stat-item">
+        <span class="stat-label">Open</span>
+        <span class="stat-value" id="detail-open"></span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">High</span>
+        <span class="stat-value" id="detail-high"></span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Low</span>
+        <span class="stat-value" id="detail-low"></span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Volume</span>
+        <span class="stat-value" id="detail-volume"></span>
+      </div>
+    </div>
+    <canvas id="stock-chart"></canvas>
+  </div>
+
+  <div class="stocks-footer">
+    <button class="btn" onclick="showHome()">← Back to Home</button>
+  </div>
+</section>
+
+
+<!-- AI CHATBOT -->
+<div id="chatbot">
+  <div class="chat-header">
+    <span>💬 Apex AI Advisor</span>
+    <div class="chat-actions">
+      <button id="chat-zoom-btn" onclick="toggleChatZoom()">⛶</button>
+      <button onclick="toggleChat()">✕</button>
+    </div>
+  </div>
+
+  <div id="chat-messages"></div>
+
+  <div class="chat-input">
+    <input id="chat-input" placeholder="Ask about SIP, EMI, tax, loans..." />
+    <button onclick="sendMessage()">➤</button>
+  </div>
+</div>
+
+<button id="chatbot-toggle" onclick="toggleChat()">🤖</button>
+
+<section class="ai">
+  <h2>Meet Your AI Financial Advisor 🤖</h2>
+  <p>
+    Ask questions Here <br><br>
+  </p>
+  <button class="btn" onclick="toggleChat()">Talk to AI Advisor</button>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 Apex Finance</p>
+  <p>
+    Built for smart financial planning |
+    <span style="color:#38bdf8">India Focused</span>
+  </p>
+</footer>
+
+
+<!-- LOGIN MODAL -->
++<div id="loginModal" class="modal">
+  <div class="modal-content">
+
+    <span class="close" onclick="closeLogin()">&times;</span>
+    <h2>Welcome Back</h2>
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <input type="email" id="loginEmail" placeholder="Email" required>
+      <input type="password" id="loginPassword" placeholder="Password" required>
+      <button type="submit" class="btn">Login</button>
+    </form>
+    <p class="switch-auth">Don't have an account? <a href="#" onclick="switchToSignup()">Sign Up</a></p>
+  </div>
+</div>
+
+<!-- SIGNUP MODAL -->
+<div id="signupModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeSignup()">&times;</span>
+    <h2>Create Account</h2>
+    <form id="signupForm" onsubmit="handleSignup(event)">
+      <input type="text" id="signupName" placeholder="Full Name" required>
+      <input type="email" id="signupEmail" placeholder="Email" required>
+     <input type="password" id="signupPassword" placeholder="Password" required>
+      <input type="password" id="signupConfirm" placeholder="Confirm Password" required>
+      <button type="submit" class="btn">Sign Up</button>
+    </form>
+   <p class="switch-auth">Already have an account? <a href="#" onclick="switchToLogin()">Login</a></p>
+  </div>
+</div>
+
+<script src="index.js"></script>
+</body>
+</html>  
